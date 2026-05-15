@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#f97316">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AnimeList">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="data:application/json,{%22name%22:%22Mi%20Anime%20List%22,%22short_name%22:%22AnimeList%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230a0a0b%22,%22theme_color%22:%22%23f97316%22,%22icons%22:[{%22src%22:%22icon.png%22,%22sizes%22:%22192x192%22,%22type%22:%22image/png%22}]}">
+
+<title>Mi Anime List ✦</title>
+<meta name='description' content='Lista privada de anime almacenada solo localmente'>
+<style>
+/* Fuentes del sistema — sin dependencia de internet */
+:root {
+  --font-main: 'Syne', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+}
+</style>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0a0a0b;
+  --surface:#111113;
+  --surface2:#18181b;
+  --surface3:#1e1e22;
+  --border:#27272a;
+  --border2:#3f3f46;
+  --orange:#f97316;
+  --orange2:#fb923c;
+  --orange-glow:rgba(249,115,22,.18);
+  --green:#10b981;
+  --green-glow:rgba(16,185,129,.2);
+  --blue:#60a5fa;
+  --red:#ef4444;
+  --text:#fafafa;
+  --text2:#a1a1aa;
+  --text3:#52525b;
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-xs:8px;
+}
+
+body{
+  min-height:100vh;
+  background:var(--bg);
+  font-family:var(--font-main);
+  color:var(--text);
+  padding-bottom:80px;
+}
+
+/* ── HEADER ── */
+.header{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:20px 20px 16px;
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(20px);
+}
+.header-inner{max-width:780px;margin:0 auto}
+
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+
+.brand-label{font-size:10px;letter-spacing:3px;color:var(--orange);font-weight:700;text-transform:uppercase;margin-bottom:2px}
+.brand-title{
+  font-size:24px;font-weight:900;letter-spacing:-1px;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+.brand-title span{
+  background:linear-gradient(90deg,var(--orange),var(--orange2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.4;pointer-events:none}
+.search-clear{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:var(--surface3);border:none;border-radius:6px;
+  color:var(--text2);font-size:11px;padding:3px 8px;cursor:pointer;
+  font-family:var(--font-main);font-weight:700;letter-spacing:.5px;
+  opacity:0;transition:opacity .2s;
+}
+.search-clear.visible{opacity:1}
+.search-clear:hover{background:var(--border2);color:var(--text)}
+
+.search-input{
+  width:100%;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px 90px 12px 42px;
+  color:var(--text);font-size:14px;font-family:var(--font-main);
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.search-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-glow)}
+.search-input::placeholder{color:var(--text3)}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tool-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:7px 12px;border-radius:var(--radius-sm);
+  border:1.5px solid var(--border);
+  background:var(--surface2);
+  color:var(--text2);font-size:12px;font-weight:700;
+  cursor:pointer;font-family:var(--font-main);
+  transition:all .15s;white-space:nowrap;
+}
+.tool-btn:hover{border-color:var(--border2);color:var(--text);transform:translateY(-1px)}
+.tool-btn.active{border-color:var(--orange);background:var(--orange-glow);color:var(--orange)}
+.tool-btn.primary{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 4px 16px var(--orange-glow);
+}
+.tool-btn.primary:hover{background:var(--orange2);transform:translateY(-2px);box-shadow:0 6px 22px var(--orange-glow)}
+
+/* ── GENRE DROPDOWN ── */
+.genre-wrap{position:relative}
+.genre-menu{
+  display:none;
+  position:absolute;top:calc(100% + 6px);left:0;min-width:280px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:10px;
+  z-index:200;max-height:240px;overflow-y:auto;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);
+  flex-wrap:wrap;gap:6px;
+}
+.genre-menu.open{display:flex}
+.genre-chip{
+  padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);
+  background:transparent;color:var(--text3);
+  font-size:11px;font-weight:700;cursor:pointer;
+  font-family:var(--font-main);transition:all .15s;
+}
+.genre-chip:hover{border-color:var(--border2);color:var(--text2)}
+.genre-chip.active{border-color:var(--orange);background:var(--orange-glow);color:var(--orange)}
+
+/* ── STATS ── */
+.stats{max-width:780px;margin:16px auto 0;padding:0 20px}
+.stats-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.stat-card{
+  flex:1;min-width:80px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;
+}
+.stat-val{font-size:18px;font-weight:900;color:var(--orange);font-family:var(--font-mono);line-height:1}
+.stat-label{font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+
+/* ── QUICK ACTIONS ── */
+.quick-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+
+/* ── ANIME CARD ── */
+.anime-list{display:flex;flex-direction:column;gap:6px}
+.anime-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  animation:fadeUp .3s ease both;
+  cursor:default;
+}
+.anime-card:hover{border-color:var(--orange);transform:translateX(4px);box-shadow:0 4px 20px var(--orange-glow)}
+.anime-card.fav-card{border-color:#f59e0b55;background:linear-gradient(to right,var(--surface2),rgba(245,158,11,.04))}
+.anime-cover{
+  width:58px;height:82px;object-fit:cover;
+  border-radius:var(--radius-sm);flex-shrink:0;
+  background:var(--surface3);
+}
+.cover-placeholder{
+  width:58px;height:82px;border-radius:var(--radius-sm);
+  background:var(--surface3);border:1px dashed var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.score-badge{
+  min-width:44px;padding:4px 6px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px solid;flex-shrink:0;background:transparent;
+}
+.score-num{font-size:14px;font-weight:900;font-family:var(--font-mono);line-height:1}
+.score-label{font-size:8px;opacity:.6;margin-top:1px}
+
+.anime-info{flex:1;min-width:0}
+.anime-title{font-weight:700;font-size:13px;color:var(--text);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-star{color:#f59e0b;margin-right:4px;font-size:11px}
+.anime-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge-genre{
+  font-size:9px;font-weight:700;padding:2px 9px;border-radius:20px;
+  background:rgba(249,115,22,.1);color:var(--orange2);border:1px solid rgba(249,115,22,.2);
+}
+.meta-dot{font-size:9px;color:var(--text3)}
+.anime-notes{font-size:11px;color:#4a4770;margin-top:5px;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anime-actions{display:flex;gap:4px;flex-shrink:0;flex-direction:column}
+.btn-action{
+  background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius-xs);
+  padding:5px 7px;cursor:pointer;font-size:11px;transition:all .15s;color:var(--text2);
+}
+.btn-action:hover{background:var(--surface3);border-color:var(--border2);color:var(--text);transform:scale(1.08)}
+.btn-action.fav:hover{border-color:#f59e0b;color:#f59e0b}
+.btn-action.del:hover{border-color:var(--red);color:var(--red);background:rgba(239,68,68,.1)}
+
+/* ── TRAILER LINK ── */
+.trailer-link{
+  display:inline-flex;align-items:center;gap:4px;
+  color:var(--orange2);font-size:10px;text-decoration:none;margin-top:4px;
+  font-weight:700;transition:color .15s;
+}
+.trailer-link:hover{color:var(--orange)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.empty-title{font-size:15px;font-weight:800;color:var(--text2)}
+.empty-sub{font-size:12px;margin-top:6px;color:var(--text3)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);
+  display:flex;align-items:center;justify-content:center;
+  z-index:500;padding:20px;backdrop-filter:blur(8px);
+}
+.modal-box{
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:22px;padding:26px;width:100%;max-width:440px;
+  box-shadow:0 40px 100px rgba(0,0,0,.8);max-height:92vh;overflow-y:auto;
+  animation:modalIn .2s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+
+.modal-title{margin-bottom:22px;font-weight:900;font-size:18px;color:var(--text)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--orange);margin-bottom:5px;letter-spacing:1.5px;text-transform:uppercase}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--surface3);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:11px 13px;color:var(--text);
+  font-size:13px;font-family:var(--font-main);outline:none;transition:border-color .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange)}
+.field textarea{resize:vertical;min-height:64px}
+.field-row{display:flex;gap:10px;margin-bottom:14px}
+.field-row .field{flex:1;margin-bottom:0}
+
+.modal-actions{display:flex;gap:8px;margin-top:10px}
+.btn-cancel{
+  flex:1;padding:12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);
+  background:transparent;color:var(--text2);font-size:13px;font-weight:700;
+  cursor:pointer;font-family:var(--font-main);transition:all .15s;
+}
+.btn-cancel:hover{border-color:var(--border2);color:var(--text)}
+.btn-save{
+  flex:2;padding:12px;border-radius:var(--radius-sm);border:none;
+  background:var(--orange);color:#fff;font-size:13px;font-weight:700;
+  cursor:pointer;font-family:var(--font-main);
+  box-shadow:0 4px 20px var(--orange-glow);transition:all .15s;
+}
+.btn-save:hover{background:var(--orange2);transform:translateY(-1px)}
+.btn-save:disabled{background:var(--border);color:var(--text3);cursor:not-allowed;box-shadow:none;transform:none}
+
+/* ── DELETE MODAL ── */
+.delete-box{
+  background:var(--surface2);border:1px solid rgba(239,68,68,.3);
+  border-radius:22px;padding:28px;max-width:320px;width:100%;text-align:center;
+  animation:modalIn .2s ease;
+}
+.delete-icon{font-size:36px;margin-bottom:10px}
+.delete-title{font-weight:900;font-size:17px;margin-bottom:6px}
+.delete-sub{color:var(--text3);font-size:13px;margin-bottom:22px}
+.btn-delete{
+  flex:1;padding:12px;border-radius:var(--radius-sm);border:none;
+  background:var(--red);color:#fff;font-size:13px;font-weight:700;
+  cursor:pointer;font-family:var(--font-main);transition:all .15s;
+}
+.btn-delete:hover{background:#dc2626}
+
+/* ── RANDOM TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:14px 18px;
+  font-size:13px;font-weight:700;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  z-index:999;max-width:320px;
+  animation:toastIn .25s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.toast-out{animation:toastOut .25s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateY(12px)}}
+
+/* ── SEARCH RESULTS IN MODAL ── */
+.search-result-card{
+  display:flex;gap:10px;
+  background:var(--surface3);border:1px solid var(--border);
+  padding:10px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:.2s;
+}
+.search-result-card:hover{border-color:var(--orange);transform:scale(1.01)}
+.search-result-card img{width:56px;height:80px;object-fit:cover;border-radius:var(--radius-xs)}
+.search-result-title{font-weight:800;font-size:13px;margin-bottom:4px;color:var(--text)}
+.search-result-meta{font-size:11px;color:var(--text2);line-height:1.6}
+
+/* ── PROGRESS BAR ── */
+.progress-bar{
+  height:3px;background:var(--border);border-radius:2px;margin-bottom:8px;overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--orange);border-radius:2px;transition:width .3s}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── SEARCH HIGHLIGHT ── */
+.hl{color:var(--orange);font-weight:800}
+
+/* ── SCORE INPUT ── */
+.score-field{display:flex;align-items:center;gap:8px}
+.score-field input[type=range]{flex:1;accent-color:var(--orange)}
+.score-display{
+  font-family:var(--font-mono);font-weight:900;
+  font-size:14px;color:var(--orange);min-width:32px;text-align:right;
+}
+
+#splashScreen{
+  position:fixed;
+  inset:0;
+  background:#0a0a0b;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:99999;
+  transition:opacity .5s ease;
+}
+
+.splash-logo{
+  font-size:64px;
+  color:#f97316;
+  font-weight:900;
+  animation:pulse 1.5s infinite;
+}
+
+.splash-title{
+  margin-top:12px;
+  font-size:28px;
+  font-weight:900;
+  color:white;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+
+</style>
+</head>
+<body>
+
+
+<div id="splashScreen">
+  <div class="splash-logo">✦</div>
+  <div class="splash-title">AnimeList</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <div class="brand-label">Mi Colección Privada</div>
+        <div class="brand-title">Anime<span>List</span> ✦</div>
+      </div>
+      <button class="tool-btn primary" onclick="openForm()">+ Agregar</button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="searchInput"
+        placeholder="Buscar por título, género, notas..."
+        oninput="onSearch()" autocomplete="off">
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()">✕ Limpiar</button>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="genre-wrap">
+        <button class="tool-btn" id="genreToggleBtn" onclick="toggleGenreMenu()">🎭 Géneros</button>
+        <div class="genre-menu" id="genreMenu"></div>
+      </div>
+      <button class="tool-btn" id="btnFavs" onclick="toggleFavsFilter()">❤️ Favoritos</button>
+      <button class="tool-btn" id="btnScore" onclick="cycleSortScore()">⭐ Score</button>
+      <button class="tool-btn" id="btnAZ" onclick="cycleSortAZ()">🔤 A–Z</button>
+      <button class="tool-btn" onclick="pickRandom()">🎲 Aleatorio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="stats">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-val" id="statTotal">0</div>
+      <div class="stat-label">Total vistos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statAvg">—</div>
+      <div class="stat-label">Score promedio</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statResults">0</div>
+      <div class="stat-label">Resultados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statFavs">0</div>
+      <div class="stat-label">Favoritos</div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions">
+    <button class="tool-btn" onclick="autoCompleteLibrary()">⚡ Completar biblioteca</button>
+    <button class="tool-btn" onclick="showTop10()">🏆 Top 10</button>
+    <button class="tool-btn" onclick="exportJSON()">📦 Exportar JSON</button>
+    <button class="tool-btn" onclick="downloadBackup()">💾 Backup</button>
+    <button class="tool-btn" onclick="importBackup()">📂 Restaurar</button>
+    <input type="file" id="backupInput" accept=".json" style="display:none">
+
+    <button class="tool-btn" onclick="fixSingleSeasonTitles()" style="border-color:#a78bfa;color:#a78bfa" title="Corrige títulos que dicen 'T1 y T2' pero el anime solo tiene 1 temporada">✏️ Corregir temporadas</button>
+    <button class="tool-btn" onclick="updateEpisodesFromTitle()" style="border-color:var(--blue);color:var(--blue)" title="Actualiza el conteo de episodios según las temporadas indicadas en el título">📺 Actualizar episodios</button>
+  </div>
+
+  <div id="progressWrap" style="display:none">
+    <div style="font-size:11px;color:var(--text3);margin-bottom:4px" id="progressLabel">Completando...</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="anime-list" id="animeList"></div>
+</div>
+
+<!-- FORM MODAL -->
+<div class="modal-overlay" id="formModal" style="display:none" onclick="handleOverlayClick(event)">
+  <div class="modal-box">
+    <div class="modal-title" id="formTitle">✦ Agregar anime</div>
+
+    <div style="margin-bottom:14px">
+      <button type="button" onclick="searchAnimeOnline()" class="tool-btn" style="width:100%;justify-content:center;padding:11px">
+        🔎 Buscar información automáticamente
+      </button>
+    </div>
+
+    <div id="animeSearchResults" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>
+
+    <div class="field">
+      <label>Título *</label>
+      <input type="text" id="fTitle" placeholder="Ej: Attack on Titan">
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Año</label><input type="number" id="fYear" placeholder="Ej: 2020"></div>
+      <div class="field"><label>Episodios</label><input type="number" id="fEpisodes" placeholder="Ej: 24"></div>
+    </div>
+    <div class="field">
+      <label>Género</label>
+      <select id="fGenre" multiple style="height:110px"></select>
+    </div>
+    <div class="field">
+      <label>Score — <span id="scoreDisplayLabel">10.0</span></label>
+      <div class="score-field">
+        <input type="range" id="fScore" min="1" max="10" step="0.01"
+          value="10" oninput="updateScoreLabel()">
+        <span class="score-display" id="scoreDisplay">10.00</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Imagen de portada</label>
+      <input type="text" id="fImage" placeholder="https://imagen.jpg">
+    </div>
+    <div class="field">
+      <label>Trailer YouTube</label>
+      <input type="text" id="fTrailer" placeholder="https://youtube.com/...">
+    </div>
+    <div class="field">
+      <label>Notas (opcional)</label>
+      <textarea id="fNotes" rows="2" placeholder="Tu opinión..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeForm()">Cancelar</button>
+      <button class="btn-save" id="btnSave" onclick="saveAnime()">✦ Agregar anime</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal" style="display:none">
+  <div class="delete-box">
+    <div class="delete-icon">🗑️</div>
+    <div class="delete-title">¿Eliminar anime?</div>
+    <div class="delete-sub">Esta acción no se puede deshacer.</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-cancel" style="flex:1;padding:12px;border-radius:10px" onclick="closeDelete()">Cancelar</button>
+      <button class="btn-delete" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const GENRES = [
+  "Acción","Romance","Comedia","Drama","Fantasía","Isekai","Terror",
+  "Slice of Life","Deportes","Misterio","Sci‑Fi","Sobrenatural",
+  "Música","Psicológico","Escolar","Thriller","Mecha","Magia",
+  "Seinen","Shounen","Shoujo","Idols","Aventura","Militar",
+  "Samurái","Cyberpunk","Gore","Vampiros","Harem","Ecchi",
+  "Detectives","Histórico","Superpoderes","Post‑apocalíptico"
+];
+
+const DEFAULT_ANIMES = [
+  { id:1,   title:"Naruto: Shippuuden + The Last: Naruto the Movie",                              genre:"Acción",      score:8,   year:"2007", episodes:"500", notes:"", image:"", trailer:"", favorite:false },
+  { id:2,   title:"Bleach + Sennen Kessen-hen (Partes 1, 2 y 3)",                                genre:"Acción",      score:9,   year:"2004", episodes:"366", notes:"", image:"", trailer:"", favorite:false },
+  { id:3,   title:"Black Clover",                                                                 genre:"Acción",      score:8,   year:"2017", episodes:"170", notes:"", image:"", trailer:"", favorite:false },
+  { id:4,   title:"Jujutsu Kaisen (T1, T2, T3 + Pelicula 0)",                                   genre:"Acción",      score:9,   year:"2020", episodes:"47",  notes:"", image:"", trailer:"", favorite:false },
+  { id:5,   title:"Kimetsu no Yaiba (T1 + Mugen Train + Yuukaku + Katanakaji + Hashira Geiko + Castillo Infinito)", genre:"Acción", score:10, year:"2019", episodes:"44", notes:"", image:"", trailer:"", favorite:false },
+  { id:6,   title:"One Punch Man (Temporadas 1 y 2)",                                            genre:"Acción",      score:8,   year:"2015", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:7,   title:"Shingeki no Kyojin (T1, T2, T3, Final Season, Final Chapters)",               genre:"Acción",      score:10,  year:"2013", episodes:"94",  notes:"", image:"", trailer:"", favorite:false },
+  { id:8,   title:"Haikyuu!! (T1, T2, T3)",                                                     genre:"Deportes",    score:9,   year:"2014", episodes:"60",  notes:"", image:"", trailer:"", favorite:false },
+  { id:9,   title:"Captain Tsubasa (2018)",                                                       genre:"Deportes",    score:10,  year:"2018", episodes:"52",  notes:"", image:"", trailer:"", favorite:false },
+  { id:10,  title:"Mob Psycho 100 (Temporadas 1, 2 y 3)",                                       genre:"Acción",      score:10,  year:"2016", episodes:"37",  notes:"", image:"", trailer:"", favorite:false },
+  { id:11,  title:"Shuumatsu no Walküre (Temporadas 1, 2 y 3)",                                 genre:"Acción",      score:10,  year:"2021", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:12,  title:"Jigokuraku / Hell's Paradise (Temporadas 1 y 2)",                            genre:"Acción",      score:10,  year:"2023", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:13,  title:"Chainsaw Man (T1 + Movie: Reze-hen)",                                        genre:"Acción",      score:10,  year:"2022", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:14,  title:"Ansatsu Kyoushitsu",                                                          genre:"Acción",      score:10,  year:"2015", episodes:"47",  notes:"", image:"", trailer:"", favorite:false },
+  { id:15,  title:"Enen no Shouboutai (T1, T2, T3)",                                            genre:"Acción",      score:10,  year:"2019", episodes:"48",  notes:"", image:"", trailer:"", favorite:false },
+  { id:16,  title:"Solo Leveling (Temporadas 1 y 2)",                                            genre:"Acción",      score:10,  year:"2024", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:17,  title:"Dororo",                                                                       genre:"Acción",      score:10,  year:"2019", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:18,  title:"Black Lagoon (T1, T2 + Roberta's Blood Trail)",                              genre:"Acción",      score:10,  year:"2006", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:19,  title:"Afro Samurai (T1 + Resurrection)",                                            genre:"Acción",      score:10,  year:"2007", episodes:"5",   notes:"", image:"", trailer:"", favorite:false },
+  { id:20,  title:"Sousou no Frieren (Temporadas 1 y 2)",                                       genre:"Fantasía",    score:10,  year:"2023", episodes:"28",  notes:"", image:"", trailer:"", favorite:false },
+  { id:21,  title:"Boushoku no Berserk",                                                         genre:"Fantasía",    score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:22,  title:"Sakamoto Days",                                                               genre:"Acción",      score:10,  year:"2025", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:23,  title:"Dandadan (Temporadas 1 y 2)",                                                 genre:"Acción",      score:10,  year:"2024", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:24,  title:"Kage no Jitsuryokusha ni Naritakute! (Temporadas 1 y 2)",                   genre:"Acción",      score:10,  year:"2022", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:25,  title:"Mashle (T1 + Shinkakusha-hen)",                                              genre:"Acción",      score:10,  year:"2023", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:26,  title:"Sousei no Onmyouji",                                                          genre:"Acción",      score:10,  year:"2016", episodes:"50",  notes:"", image:"", trailer:"", favorite:false },
+  { id:27,  title:"Re:Zero (Temporadas 1, 2 y 3)",                                              genre:"Isekai",      score:9,   year:"2016", episodes:"50",  notes:"", image:"", trailer:"", favorite:false },
+  { id:28,  title:"Mushoku Tensei (Temporadas 1, 2 y 3)",                                       genre:"Isekai",      score:10,  year:"2021", episodes:"35",  notes:"", image:"", trailer:"", favorite:false },
+  { id:29,  title:"Maou Gakuin no Futekigousha",                                                 genre:"Isekai",      score:10,  year:"2020", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:30,  title:"Kenja no Mago",                                                               genre:"Isekai",      score:10,  year:"2019", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:31,  title:"Zero no Tsukaima",                                                            genre:"Isekai",      score:10,  year:"2006", episodes:"48",  notes:"", image:"", trailer:"", favorite:false },
+  { id:32,  title:"Isekai Nonbiri Nouka",                                                        genre:"Isekai",      score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:33,  title:"Isekai de Cheat Skill wo Te ni Shita Ore",                                   genre:"Isekai",      score:10,  year:"2023", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:34,  title:"Tensei Oujo to Tensai Reijou no Mahou Kakumei",                              genre:"Fantasía",    score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:35,  title:"Tsundere Akuyaku Reijou Liselotte",                                           genre:"Romance",     score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:36,  title:"Loop 7-kaime no Akuyaku Reijou",                                             genre:"Romance",     score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:37,  title:"Watashi no Oshi wa Akuyakureijou",                                            genre:"Romance",     score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:38,  title:"Mushoku no Eiyuu: Betsu ni Aru Hi no Monogatari",                            genre:"Fantasía",    score:10,  year:"2024", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:39,  title:"Toradora!",                                                                   genre:"Romance",     score:8,   year:"2008", episodes:"25",  notes:"", image:"", trailer:"", favorite:false },
+  { id:40,  title:"Kaguya-sama wa Kokurasetai (T1, T2, Ultra Romantic + First Kiss Movie)",     genre:"Romance",     score:9,   year:"2019", episodes:"37",  notes:"", image:"", trailer:"", favorite:false },
+  { id:41,  title:"Horimiya (T1 + Piece)",                                                      genre:"Romance",     score:10,  year:"2021", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:42,  title:"5-toubun no Hanayome (T1, T2 + Movie)",                                     genre:"Romance",     score:10,  year:"2019", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:43,  title:"Yahari Ore no Seishun / Oregairu (T1, T2, T3)",                             genre:"Romance",     score:10,  year:"2013", episodes:"38",  notes:"", image:"", trailer:"", favorite:false },
+  { id:44,  title:"Seishun Buta Yarou (Serie + 4 Peliculas)",                                   genre:"Romance",     score:10,  year:"2018", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:45,  title:"Kimi ni Todoke (T1, T2, T3)",                                               genre:"Romance",     score:10,  year:"2009", episodes:"37",  notes:"", image:"", trailer:"", favorite:false },
+  { id:46,  title:"Karakai Jouzu no Takagi-san (T1, T2, T3 + Pelicula)",                       genre:"Romance",     score:10,  year:"2018", episodes:"36",  notes:"", image:"", trailer:"", favorite:false },
+  { id:47,  title:"Tonikaku Kawaii (T1, T2 + Seifuku-hen + Joshikou-hen)",                     genre:"Romance",     score:10,  year:"2020", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:48,  title:"Uzaki-chan wa Asobitai! (Temporadas 1 y 2)",                                 genre:"Romance",     score:10,  year:"2020", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:49,  title:"Gekkan Shoujo Nozaki-kun",                                                   genre:"Romance",     score:10,  year:"2014", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:50,  title:"Yofukashi no Uta",                                                           genre:"Romance",     score:10,  year:"2022", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:51,  title:"Kanojo, Okarishimasu (T1, T2, T3)",                                         genre:"Romance",     score:8,   year:"2020", episodes:"36",  notes:"", image:"", trailer:"", favorite:false },
+  { id:52,  title:"Domestic na Kanojo",                                                          genre:"Romance",     score:9,   year:"2019", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:53,  title:"Oshi no Ko (Temporadas 1 y 2)",                                              genre:"Drama",       score:10,  year:"2023", episodes:"23",  notes:"", image:"", trailer:"", favorite:false },
+  { id:54,  title:"Shigatsu wa Kimi no Uso",                                                    genre:"Drama",       score:10,  year:"2014", episodes:"22",  notes:"", image:"", trailer:"", favorite:false },
+  { id:55,  title:"Anohana (AnoHana)",                                                           genre:"Drama",       score:10,  year:"2011", episodes:"11",  notes:"", image:"", trailer:"", favorite:false },
+  { id:56,  title:"Clannad + After Story",                                                       genre:"Drama",       score:10,  year:"2007", episodes:"47",  notes:"", image:"", trailer:"", favorite:false },
+  { id:57,  title:"Angel Beats!",                                                                genre:"Drama",       score:10,  year:"2010", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:58,  title:"Violet Evergarden (Serie + Movie)",                                          genre:"Drama",       score:10,  year:"2018", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:59,  title:"Byousoku 5 Centimeter",                                                      genre:"Drama",       score:10,  year:"2007", episodes:"1",   notes:"", image:"", trailer:"", favorite:false },
+  { id:60,  title:"Koe no Katachi",                                                              genre:"Drama",       score:10,  year:"2016", episodes:"1",   notes:"", image:"", trailer:"", favorite:false },
+  { id:61,  title:"Maquia: When the Promised Flower Blooms",                                    genre:"Drama",       score:10,  year:"2018", episodes:"1",   notes:"", image:"", trailer:"", favorite:false },
+  { id:62,  title:"Steins;Gate (T1 + OVA + 0)",                                                genre:"Sci‑Fi",      score:10,  year:"2011", episodes:"25",  notes:"", image:"", trailer:"", favorite:false },
+  { id:63,  title:"Fullmetal Alchemist Brotherhood",                                             genre:"Acción",      score:10,  year:"2009", episodes:"64",  notes:"", image:"", trailer:"", favorite:false },
+  { id:64,  title:"Code Geass (T1 y T2 + Peliculas de recapitulación)",                        genre:"Mecha",       score:10,  year:"2006", episodes:"50",  notes:"", image:"", trailer:"", favorite:false },
+  { id:65,  title:"Death Note",                                                                  genre:"Thriller",    score:10,  year:"2006", episodes:"37",  notes:"", image:"", trailer:"", favorite:false },
+  { id:66,  title:"Hunter x Hunter (2011)",                                                     genre:"Acción",      score:10,  year:"2011", episodes:"148", notes:"", image:"", trailer:"", favorite:false },
+  { id:67,  title:"Overlord (T1, T2, T3, T4 + Movie)",                                        genre:"Isekai",      score:10,  year:"2015", episodes:"52",  notes:"", image:"", trailer:"", favorite:false },
+  { id:68,  title:"No Game No Life (T1 + Zero)",                                               genre:"Isekai",      score:10,  year:"2014", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:69,  title:"Sword Art Online (SAO, SAO II, Alicization, War of Underworld, Unital Ring)", genre:"Isekai",   score:8,   year:"2012", episodes:"100", notes:"", image:"", trailer:"", favorite:false },
+  { id:70,  title:"That Time I Got Reincarnated as a Slime (T1, T2, T3 + Movie)",              genre:"Isekai",      score:10,  year:"2018", episodes:"75",  notes:"", image:"", trailer:"", favorite:false },
+  { id:71,  title:"Magi: The Labyrinth of Magic (T1, T2)",                                     genre:"Fantasía",    score:10,  year:"2012", episodes:"50",  notes:"", image:"", trailer:"", favorite:false },
+  { id:72,  title:"Vinland Saga (T1, T2)",                                                     genre:"Histórico",   score:10,  year:"2019", episodes:"48",  notes:"", image:"", trailer:"", favorite:false },
+  { id:73,  title:"Berserk (1997)",                                                              genre:"Seinen",      score:10,  year:"1997", episodes:"25",  notes:"", image:"", trailer:"", favorite:false },
+  { id:74,  title:"Vagabond (Manga)",                                                            genre:"Histórico",   score:10,  year:"1998", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:75,  title:"Tokyo Revengers (T1, T2, T3)",                                              genre:"Acción",      score:9,   year:"2021", episodes:"63",  notes:"", image:"", trailer:"", favorite:false },
+  { id:76,  title:"Spy x Family (T1, T2, T3 + Movie)",                                        genre:"Comedia",     score:10,  year:"2022", episodes:"37",  notes:"", image:"", trailer:"", favorite:false },
+  { id:77,  title:"Dungeon Meshi (Delicious in Dungeon)",                                       genre:"Aventura",    score:10,  year:"2024", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:78,  title:"Boku no Hero Academia (T1–T7 + Peliculas)",                                 genre:"Acción",      score:8,   year:"2016", episodes:"138", notes:"", image:"", trailer:"", favorite:false },
+  { id:79,  title:"Dr. Stone (T1, T2, T3)",                                                    genre:"Sci‑Fi",      score:9,   year:"2019", episodes:"57",  notes:"", image:"", trailer:"", favorite:false },
+  { id:80,  title:"Demon Slayer: Kimetsu no Yaiba (duplicado check)",                           genre:"Acción",      score:10,  year:"2019", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:81,  title:"Neon Genesis Evangelion + The End of Evangelion",                            genre:"Mecha",       score:10,  year:"1995", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:82,  title:"Cowboy Bebop",                                                               genre:"Sci‑Fi",      score:10,  year:"1998", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:83,  title:"Trigun Stampede",                                                             genre:"Acción",      score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:84,  title:"Mushishi (T1, T2)",                                                          genre:"Sobrenatural", score:10, year:"2005", episodes:"46",  notes:"", image:"", trailer:"", favorite:false },
+  { id:85,  title:"Mononoke (2023)",                                                             genre:"Sobrenatural", score:10, year:"2023", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:86,  title:"Ousama Ranking (Temporadas 1 y 2)",                                          genre:"Fantasía",    score:10,  year:"2021", episodes:"23",  notes:"", image:"", trailer:"", favorite:false },
+  { id:87,  title:"Ranking of Kings: The Treasure Chest of Courage",                            genre:"Fantasía",    score:10,  year:"2023", episodes:"11",  notes:"", image:"", trailer:"", favorite:false },
+  { id:88,  title:"Sword of the Stranger",                                                       genre:"Samurái",     score:10,  year:"2007", episodes:"1",   notes:"", image:"", trailer:"", favorite:false },
+  { id:89,  title:"Samurai Champloo",                                                            genre:"Samurái",     score:10,  year:"2004", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:90,  title:"Rurouni Kenshin (2023 Remake T1, T2)",                                      genre:"Samurái",     score:10,  year:"2023", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:91,  title:"Kaiju No. 8 (Temporadas 1 y 2)",                                            genre:"Acción",      score:10,  year:"2024", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:92,  title:"Zom 100: Zombie ni Naru made ni Shitai 100 no Koto",                        genre:"Comedia",     score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:93,  title:"Undead Unluck",                                                               genre:"Acción",      score:10,  year:"2023", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:94,  title:"Pluto",                                                                       genre:"Sci‑Fi",      score:10,  year:"2023", episodes:"8",   notes:"", image:"", trailer:"", favorite:false },
+  { id:95,  title:"Frieren: Beyond Journey's End (same as 20)",                                 genre:"Fantasía",    score:10,  year:"2023", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:96,  title:"Blue Lock (T1, T2)",                                                         genre:"Deportes",    score:10,  year:"2022", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:97,  title:"Slam Dunk (Remake 2023)",                                                    genre:"Deportes",    score:10,  year:"2023", episodes:"1",   notes:"", image:"", trailer:"", favorite:false },
+  { id:98,  title:"Kuroko no Basket (T1, T2, T3)",                                             genre:"Deportes",    score:10,  year:"2012", episodes:"75",  notes:"", image:"", trailer:"", favorite:false },
+  { id:99,  title:"Yowamushi Pedal (T1, T2)",                                                  genre:"Deportes",    score:10,  year:"2013", episodes:"68",  notes:"", image:"", trailer:"", favorite:false },
+  { id:100, title:"Ping Pong the Animation",                                                    genre:"Deportes",    score:10,  year:"2014", episodes:"11",  notes:"", image:"", trailer:"", favorite:false },
+  { id:101, title:"Nana",                                                                        genre:"Música",      score:10,  year:"2006", episodes:"47",  notes:"", image:"", trailer:"", favorite:false },
+  { id:102, title:"Beck: Mongolian Chop Squad",                                                  genre:"Música",      score:10,  year:"2004", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:103, title:"Carole & Tuesday",                                                            genre:"Música",      score:10,  year:"2019", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:104, title:"Given",                                                                       genre:"Música",      score:10,  year:"2019", episodes:"11",  notes:"", image:"", trailer:"", favorite:false },
+  { id:105, title:"Fumetsu no Anata e (T1, T2)",                                               genre:"Drama",       score:10,  year:"2021", episodes:"40",  notes:"", image:"", trailer:"", favorite:false },
+  { id:106, title:"86 Eighty-Six (T1, T2)",                                                    genre:"Sci‑Fi",      score:10,  year:"2021", episodes:"23",  notes:"", image:"", trailer:"", favorite:false },
+  { id:107, title:"Tengen Toppa Gurren Lagann",                                                 genre:"Mecha",       score:10,  year:"2007", episodes:"27",  notes:"", image:"", trailer:"", favorite:false },
+  { id:108, title:"Akame ga Kill!",                                                              genre:"Acción",      score:9,   year:"2014", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:109, title:"Claymore",                                                                    genre:"Acción",      score:10,  year:"2007", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:110, title:"Ga-Rei: Zero",                                                               genre:"Acción",      score:10,  year:"2008", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:111, title:"Highschool of the Dead",                                                     genre:"Acción",      score:9,   year:"2010", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:112, title:"Danmachi (T1, T2, T3, T4, T5)",                                            genre:"Fantasía",    score:9,   year:"2015", episodes:"72",  notes:"", image:"", trailer:"", favorite:false },
+  { id:113, title:"Konosuba (T1, T2, T3 + Crimson Legend Movie)",                              genre:"Isekai",      score:10,  year:"2016", episodes:"30",  notes:"", image:"", trailer:"", favorite:false },
+  { id:114, title:"The Rising of the Shield Hero (T1, T2, T3)",                               genre:"Isekai",      score:9,   year:"2019", episodes:"50",  notes:"", image:"", trailer:"", favorite:false },
+  { id:115, title:"Log Horizon (T1, T2, T3)",                                                  genre:"Isekai",      score:9,   year:"2013", episodes:"62",  notes:"", image:"", trailer:"", favorite:false },
+  { id:116, title:"Hai to Gensou no Grimgar",                                                   genre:"Isekai",      score:10,  year:"2016", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:117, title:"Youjo Senki: Saga of Tanya the Evil (T1 + Movie)",                         genre:"Isekai",      score:10,  year:"2017", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:118, title:"Kumo Desu ga, Nani ka? / So I'm a Spider",                                 genre:"Isekai",      score:9,   year:"2021", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:119, title:"Henjin no Salad Bowl",                                                       genre:"Comedia",     score:10,  year:"2024", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:120, title:"Wistoria: Wand and Sword",                                                  genre:"Fantasía",    score:10,  year:"2024", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:121, title:"Shangri-La Frontier",                                                        genre:"Isekai",      score:10,  year:"2023", episodes:"25",  notes:"", image:"", trailer:"", favorite:false },
+  { id:122, title:"Lv1 Maou to One Room Yuusha",                                               genre:"Comedia",     score:10,  year:"2023", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:123, title:"Suki na Ko ga Megane wo Wasureta",                                           genre:"Romance",     score:10,  year:"2023", episodes:"13",  notes:"", image:"", trailer:"", favorite:false },
+  { id:124, title:"Oshi ga Budoukan Ittekuretara Shinu",                                        genre:"Idols",       score:10,  year:"2020", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:125, title:"Oshi no Ko (ya listado como 53)",                                            genre:"Drama",       score:10,  year:"2023", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:126, title:"Bocchi the Rock!",                                                            genre:"Música",      score:10,  year:"2022", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:127, title:"Love is War (Kaguya-sama), duplicado comprobado",                            genre:"Romance",     score:9,   year:"2019", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:128, title:"Shokugeki no Soma (Food Wars) T1–T5",                                       genre:"Escolar",     score:9,   year:"2015", episodes:"86",  notes:"", image:"", trailer:"", favorite:false },
+  { id:129, title:"Kakegurui (T1, T2 + Live Action)",                                          genre:"Psicológico", score:9,   year:"2017", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:130, title:"Hyouka",                                                                     genre:"Misterio",    score:10,  year:"2012", episodes:"22",  notes:"", image:"", trailer:"", favorite:false },
+  { id:131, title:"Classroom of the Elite (T1, T2, T3)",                                       genre:"Psicológico", score:10,  year:"2017", episodes:"37",  notes:"", image:"", trailer:"", favorite:false },
+  { id:132, title:"The Disastrous Life of Saiki K. (T1, T2, Reawakened)",                     genre:"Comedia",     score:10,  year:"2016", episodes:"120", notes:"", image:"", trailer:"", favorite:false },
+  { id:133, title:"Gintama (T1–T5 + Peliculas)",                                               genre:"Comedia",     score:10,  year:"2006", episodes:"367", notes:"", image:"", trailer:"", favorite:false },
+  { id:134, title:"Osomatsu-san (T1, T2, T3)",                                                 genre:"Comedia",     score:9,   year:"2015", episodes:"75",  notes:"", image:"", trailer:"", favorite:false },
+  { id:135, title:"Prison School",                                                               genre:"Comedia",     score:9,   year:"2015", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:136, title:"Grand Blue Dreaming",                                                         genre:"Comedia",     score:10,  year:"2018", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:137, title:"Asobi Asobase",                                                               genre:"Comedia",     score:10,  year:"2018", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:138, title:"Nichijou",                                                                    genre:"Comedia",     score:10,  year:"2011", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:139, title:"Barakamon",                                                                   genre:"Slice of Life", score:10, year:"2014", episodes:"12", notes:"", image:"", trailer:"", favorite:false },
+  { id:140, title:"Non Non Biyori (T1, T2, T3 + Movie)",                                      genre:"Slice of Life", score:10, year:"2013", episodes:"39", notes:"", image:"", trailer:"", favorite:false },
+  { id:141, title:"Yuru Camp (T1, T2, T3 + Movie)",                                           genre:"Slice of Life", score:10, year:"2018", episodes:"36", notes:"", image:"", trailer:"", favorite:false },
+  { id:142, title:"Natsume Yuujinchou (T1–T6)",                                                genre:"Slice of Life", score:10, year:"2008", episodes:"74", notes:"", image:"", trailer:"", favorite:false },
+  { id:143, title:"Usagi Drop",                                                                 genre:"Slice of Life", score:10, year:"2011", episodes:"11", notes:"", image:"", trailer:"", favorite:false },
+  { id:144, title:"Ano Hi Mita Hana, duplicado de 55",                                         genre:"Drama",       score:10,  year:"2011", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:145, title:"Your Lie in April (Shigatsu wa Kimi no Uso), duplicado de 54",              genre:"Drama",       score:10,  year:"2014", episodes:"",    notes:"", image:"", trailer:"", favorite:false },
+  { id:146, title:"Nanatsu no Taizai (T1–T5 + Movies)",                                       genre:"Acción",      score:8,   year:"2014", episodes:"100", notes:"", image:"", trailer:"", favorite:false },
+  { id:147, title:"The Seven Deadly Sins: Four Knights of the Apocalypse",                     genre:"Acción",      score:8,   year:"2023", episodes:"24",  notes:"", image:"", trailer:"", favorite:false },
+  { id:148, title:"The Garden of Words",                                                        genre:"Romance",     score:10,  year:"2013", episodes:"1",   notes:"", image:"", trailer:"", favorite:false },
+  { id:149, title:"Yamada-kun to 7-nin no Majo",                                               genre:"Romance",     score:10,  year:"2015", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+  { id:150, title:"Kaichou wa Maid-sama!",                                                     genre:"Romance",     score:10,  year:"2010", episodes:"26",  notes:"", image:"", trailer:"", favorite:false },
+  { id:151, title:"Hajime no Ippo (Temporada 1)",                                              genre:"Deportes",    score:9,   year:"2000", episodes:"75",  notes:"", image:"", trailer:"", favorite:false },
+  { id:152, title:"Jaku-Chara Tomozaki-kun (Temporada 1)",                                     genre:"Romance",     score:10,  year:"2021", episodes:"12",  notes:"", image:"", trailer:"", favorite:false },
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let animes = [];
+let nextId = 200;
+let activeGenre = "Todos";
+let editId = null;
+let deleteId = null;
+let showFavsOnly = false;
+let sortMode = "fecha"; // fecha | score-desc | score-asc | az | za
+
+// ══════════════════════════════════════════════
+//  UTILS: normalización sin acentos, case-insensitive
+// ══════════════════════════════════════════════
+function normalize(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function getQuery() {
+  return normalize(document.getElementById("searchInput").value.trim());
+}
+
+// ══════════════════════════════════════════════
+//  SCORE COLOR
+// ══════════════════════════════════════════════
+function scoreColor(s) {
+  const n = parseFloat(s);
+  if (n >= 9)  return "#10b981";
+  if (n >= 7)  return "#60a5fa";
+  if (n >= 5)  return "#fbbf24";
+  return "#f87171";
+}
+
+function fmtScore(s) {
+  const n = parseFloat(s);
+  if (isNaN(n)) return "—";
+  // Show decimals only if they exist
+  return Number.isInteger(n) ? n.toFixed(2) : n.toFixed(2);
+}
+
+// ══════════════════════════════════════════════
+//  GENRE FILTER MENU
+// ══════════════════════════════════════════════
+function buildGenreFilters() {
+  const menu = document.getElementById("genreMenu");
+  menu.innerHTML = "";
+  ["Todos", ...GENRES].forEach(g => {
+    const b = document.createElement("button");
+    b.className = "genre-chip" + (g === activeGenre ? " active" : "");
+    b.textContent = g;
+    b.onclick = (e) => {
+      e.stopPropagation();
+      activeGenre = g;
+      buildGenreFilters();
+      render();
+    };
+    menu.appendChild(b);
+  });
+}
+
+function toggleGenreMenu() {
+  document.getElementById("genreMenu").classList.toggle("open");
+}
+
+document.addEventListener("click", function(e) {
+  const menu = document.getElementById("genreMenu");
+  const btn  = document.getElementById("genreToggleBtn");
+  if (!menu.contains(e.target) && !btn.contains(e.target)) {
+    menu.classList.remove("open");
+  }
+});
+
+// ══════════════════════════════════════════════
+//  FORM SELECTS
+// ══════════════════════════════════════════════
+function buildFormSelects() {
+  const gs = document.getElementById("fGenre");
+  gs.innerHTML = GENRES.map(g => `<option value="${g}">${g}</option>`).join("");
+}
+
+function updateScoreLabel() {
+  const v = parseFloat(document.getElementById("fScore").value).toFixed(2);
+  document.getElementById("scoreDisplay").textContent = v;
+  document.getElementById("scoreDisplayLabel").textContent = v;
+}
+
+// ══════════════════════════════════════════════
+//  SEARCH & FILTER
+// ══════════════════════════════════════════════
+function onSearch() {
+  const q = document.getElementById("searchInput").value;
+  document.getElementById("clearBtn").classList.toggle("visible", q.length > 0);
+  render();
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("clearBtn").classList.remove("visible");
+  render();
+}
+
+function toggleFavsFilter() {
+  showFavsOnly = !showFavsOnly;
+  document.getElementById("btnFavs").classList.toggle("active", showFavsOnly);
+  render();
+}
+
+function cycleSortScore() {
+  if (sortMode === "score-desc") { sortMode = "score-asc"; }
+  else { sortMode = "score-desc"; }
+  document.getElementById("btnScore").classList.add("active");
+  document.getElementById("btnAZ").classList.remove("active");
+  render();
+}
+
+function cycleSortAZ() {
+  if (sortMode === "az") { sortMode = "za"; }
+  else { sortMode = "az"; }
+  document.getElementById("btnAZ").classList.add("active");
+  document.getElementById("btnScore").classList.remove("active");
+  render();
+}
+
+function getFiltered() {
+  const q = getQuery();
+  let list = [...animes];
+
+  // Text search: title + genre + notes — sin acentos, sin mayúsculas
+  if (q) {
+    list = list.filter(a => {
+      const genres = Array.isArray(a.genre) ? a.genre.join(" ") : (a.genre || "");
+      return (
+        normalize(a.title).includes(q) ||
+        normalize(genres).includes(q) ||
+        normalize(a.notes).includes(q)
+      );
+    });
+  }
+
+  // Genre filter
+  if (activeGenre !== "Todos") {
+    list = list.filter(a => {
+      const genres = Array.isArray(a.genre) ? a.genre : [a.genre || ""];
+      return genres.some(g => normalize(g) === normalize(activeGenre));
+    });
+  }
+
+  // Favorites filter
+  if (showFavsOnly) {
+    list = list.filter(a => a.favorite);
+  }
+
+  // Sort
+  if (sortMode === "score-desc") list.sort((a,b) => parseFloat(b.score) - parseFloat(a.score));
+  else if (sortMode === "score-asc") list.sort((a,b) => parseFloat(a.score) - parseFloat(b.score));
+  else if (sortMode === "az") list.sort((a,b) => a.title.localeCompare(b.title));
+  else if (sortMode === "za") list.sort((a,b) => b.title.localeCompare(a.title));
+  else list.sort((a,b) => b.id - a.id);
+
+  return list;
+}
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function render() {
+  const filtered = getFiltered();
+  const favCount = animes.filter(a => a.favorite).length;
+  document.getElementById("statTotal").textContent = animes.length;
+  document.getElementById("statResults").textContent = filtered.length;
+  document.getElementById("statFavs").textContent = favCount;
+
+  const avgScore = animes.length
+    ? (animes.reduce((s,a) => s + parseFloat(a.score || 0), 0) / animes.length)
+    : null;
+  document.getElementById("statAvg").textContent = avgScore !== null ? avgScore.toFixed(2) : "—";
+
+  const list = document.getElementById("animeList");
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty">
+      <div class="empty-icon">🌸</div>
+      <div class="empty-title">${animes.length === 0 ? "¡Agrega tu primer anime!" : "Sin resultados"}</div>
+      <div class="empty-sub">${animes.length === 0 ? "Pulsa + Agregar para comenzar" : "Prueba con otro nombre, género o nota"}</div>
+    </div>`;
+    return;
+  }
+
+  const q = getQuery();
+
+  list.innerHTML = filtered.map((a, i) => {
+    const score = parseFloat(a.score || 0);
+    const c = scoreColor(score);
+    const genresArr = Array.isArray(a.genre) ? a.genre : (a.genre ? [a.genre] : []);
+    const genreLabel = genresArr.join(" · ");
+
+    const cover = a.image
+      ? `<img class="anime-cover" src="${a.image}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      : `<div class="cover-placeholder">📺</div>`;
+
+    return `<div class="anime-card${a.favorite ? " fav-card" : ""}" style="animation-delay:${Math.min(i*0.025, 0.5)}s">
+      ${cover}
+      <div class="score-badge" style="border-color:${c}">
+        <span class="score-num" style="color:${c}">${fmtScore(score)}</span>
+      </div>
+      <div class="anime-info">
+        <div class="anime-title" title="${escHtml(a.title)}">${a.favorite ? '<span class="fav-star">★</span>' : ""}${hlText(escHtml(a.title), q)}</div>
+        <div class="anime-meta">
+          ${genresArr.map(g => `<span class="badge-genre">${hlText(escHtml(g), q)}</span>`).join("")}
+          ${a.year ? `<span class="meta-dot">· ${a.year}</span>` : ""}
+          ${a.episodes ? `<span class="meta-dot">· ${a.episodes} ep.</span>` : ""}
+        </div>
+        ${a.notes ? `<div class="anime-notes">"${hlText(escHtml(a.notes), q)}"</div>` : ""}
+        ${a.trailer ? `<a class="trailer-link" href="${escHtml(a.trailer)}" target="_blank" rel="noopener">▶ Trailer</a>` : ""}
+      </div>
+      <div class="anime-actions">
+        <button class="btn-action fav" onclick="toggleFavorite(${a.id})" title="${a.favorite ? "Quitar favorito" : "Favorito"}">${a.favorite ? "★" : "☆"}</button>
+        <button class="btn-action" onclick="openEdit(${a.id})" title="Editar">✏️</button>
+        <button class="btn-action del" onclick="openDelete(${a.id})" title="Eliminar">🗑</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function escHtml(str) {
+  return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function hlText(str, q) {
+  if (!q) return str;
+  const norm = normalize(str);
+  const idx = norm.indexOf(q);
+  if (idx === -1) return str;
+  return str.slice(0, idx) + `<span class="hl">${str.slice(idx, idx + q.length)}</span>` + str.slice(idx + q.length);
+}
+
+// ══════════════════════════════════════════════
+//  FORM: ADD / EDIT
+// ══════════════════════════════════════════════
+function openForm() {
+  editId = null;
+  document.getElementById("formTitle").textContent = "✦ Agregar anime";
+  document.getElementById("btnSave").textContent = "✦ Agregar";
+  document.getElementById("fTitle").value = "";
+  document.getElementById("fYear").value = "";
+  document.getElementById("fEpisodes").value = "";
+  document.getElementById("fNotes").value = "";
+  document.getElementById("fImage").value = "";
+  document.getElementById("fTrailer").value = "";
+  document.getElementById("fGenre").value = "";
+  document.getElementById("fScore").value = "10";
+  updateScoreLabel();
+  document.getElementById("animeSearchResults").innerHTML = "";
+  document.getElementById("formModal").style.display = "flex";
+}
+
+function openEdit(id) {
+  const a = animes.find(x => x.id === id);
+  if (!a) return;
+  editId = id;
+  document.getElementById("formTitle").textContent = "✏️ Editar anime";
+  document.getElementById("btnSave").textContent = "Guardar cambios";
+  document.getElementById("fTitle").value = a.title;
+  document.getElementById("fYear").value = a.year || "";
+  document.getElementById("fEpisodes").value = a.episodes || "";
+  document.getElementById("fNotes").value = a.notes || "";
+  document.getElementById("fImage").value = a.image || "";
+  document.getElementById("fTrailer").value = a.trailer || "";
+
+  const select = document.getElementById("fGenre");
+  [...select.options].forEach(o => o.selected = false);
+  const genres = Array.isArray(a.genre) ? a.genre : [a.genre];
+  genres.forEach(g => {
+    [...select.options].forEach(o => { if (o.value === g) o.selected = true; });
+  });
+
+  const scoreVal = parseFloat(a.score || 10);
+  document.getElementById("fScore").value = scoreVal;
+  updateScoreLabel();
+  document.getElementById("animeSearchResults").innerHTML = "";
+  document.getElementById("formModal").style.display = "flex";
+}
+
+function closeForm() {
+  document.getElementById("formModal").style.display = "none";
+  editId = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === e.currentTarget) closeForm();
+}
+
+function saveAnime() {
+  const title = document.getElementById("fTitle").value.trim();
+  if (!title) return;
+  const rawScore = parseFloat(document.getElementById("fScore").value);
+  const data = {
+    title,
+    genre: [...document.getElementById("fGenre").selectedOptions].map(o => o.value),
+    score: isNaN(rawScore) ? 0 : parseFloat(rawScore.toFixed(2)),
+    year: document.getElementById("fYear").value,
+    episodes: document.getElementById("fEpisodes").value,
+    notes: document.getElementById("fNotes").value.trim(),
+    image: document.getElementById("fImage").value.trim(),
+    trailer: document.getElementById("fTrailer").value.trim(),
+    favorite: false
+  };
+  if (editId !== null) {
+    animes = animes.map(a => a.id === editId ? { ...a, ...data, favorite: a.favorite } : a);
+  } else {
+    animes.push({ id: nextId++, ...data });
+  }
+  saveData();
+  closeForm();
+  render();
+}
+
+// ══════════════════════════════════════════════
+//  DELETE
+// ══════════════════════════════════════════════
+function openDelete(id) {
+  deleteId = id;
+  document.getElementById("deleteModal").style.display = "flex";
+}
+
+function closeDelete() {
+  deleteId = null;
+  document.getElementById("deleteModal").style.display = "none";
+}
+
+function confirmDelete() {
+  animes = animes.filter(a => a.id !== deleteId);
+  saveData();
+  closeDelete();
+  render();
+}
+
+// ══════════════════════════════════════════════
+//  FAVORITES
+// ══════════════════════════════════════════════
+function toggleFavorite(id) {
+  animes = animes.map(a => a.id === id ? { ...a, favorite: !a.favorite } : a);
+  saveData();
+  render();
+}
+
+// ══════════════════════════════════════════════
+//  RANDOM PICK
+// ══════════════════════════════════════════════
+function pickRandom() {
+  const pool = showFavsOnly ? animes.filter(a => a.favorite) : animes;
+  if (!pool.length) { showToast("¡Sin animes en la biblioteca!"); return; }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const score = fmtScore(pick.score);
+  showToast(`🎲 Anime aleatorio:\n${pick.title}\n⭐ ${score}`);
+}
+
+function showToast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.style.whiteSpace = "pre-line";
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("toast-out");
+    setTimeout(() => el.remove(), 280);
+  }, 3000);
+}
+
+// ══════════════════════════════════════════════
+//  TOP 10
+// ══════════════════════════════════════════════
+function showTop10() {
+  const top = [...animes]
+    .sort((a,b) => parseFloat(b.score) - parseFloat(a.score))
+    .slice(0, 10)
+    .map((a,i) => `${i+1}. ${a.title} (${fmtScore(a.score)}/10)`)
+    .join("\n");
+  alert("🏆 TOP 10 ANIMES\n\n" + top);
+}
+
+// ══════════════════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════════════════
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(animes, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "anime-list.json";
+  a.click();
+}
+
+// ══════════════════════════════════════════════
+//  JIKAN SEARCH (modal form)
+// ══════════════════════════════════════════════
+async function searchAnimeOnline() {
+  const title = document.getElementById("fTitle").value.trim();
+  if (!title) { alert("Escribe el nombre del anime primero."); return; }
+
+  const box = document.getElementById("animeSearchResults");
+  box.innerHTML = `<div style="color:var(--orange);font-size:13px">🔎 Buscando...</div>`;
+
+  try {
+    const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(title)}&limit=6`);
+    const json = await res.json();
+    if (!json.data?.length) { box.innerHTML = `<div style="color:var(--text3)">No encontrado.</div>`; return; }
+
+    box.innerHTML = "";
+    json.data.forEach(anime => {
+      const card = document.createElement("div");
+      card.className = "search-result-card";
+      const genres = anime.genres?.map(g => g.name) || [];
+      card.innerHTML = `
+        <img src="${anime.images?.jpg?.large_image_url || ""}" alt="" onerror="this.style.display='none'">
+        <div>
+          <div class="search-result-title">${escHtml(anime.title)}</div>
+          <div class="search-result-meta">
+            ⭐ ${anime.score || "?"} &nbsp;·&nbsp; 📺 ${anime.episodes || "?"} ep &nbsp;·&nbsp; 📅 ${anime.year || "?"}<br>
+            🎭 ${genres.join(", ") || "—"}
+          </div>
+        </div>`;
+      card.onclick = () => selectAnime(anime);
+      box.appendChild(card);
+    });
+  } catch(e) {
+    box.innerHTML = `<div style="color:var(--red)">Error al buscar. Intenta de nuevo.</div>`;
+  }
+}
+
+function selectAnime(anime) {
+  document.getElementById("fTitle").value    = anime.title || "";
+  document.getElementById("fImage").value    = anime.images?.jpg?.large_image_url || "";
+  document.getElementById("fTrailer").value  = anime.trailer?.url || "";
+  document.getElementById("fYear").value     = anime.year || "";
+  document.getElementById("fEpisodes").value = anime.episodes || "";
+
+  if (anime.score) {
+    document.getElementById("fScore").value = parseFloat(anime.score).toFixed(2);
+    updateScoreLabel();
+  }
+
+  const select = document.getElementById("fGenre");
+  [...select.options].forEach(o => o.selected = false);
+  (anime.genres?.map(g => g.name) || []).forEach(g => {
+    [...select.options].forEach(o => { if (o.value === g) o.selected = true; });
+  });
+
+  document.getElementById("animeSearchResults").innerHTML = "";
+  showToast("✅ Información cargada automáticamente.");
+}
+
+// ══════════════════════════════════════════════
+//  AUTO COMPLETE LIBRARY — scores reales + mejor matching
+// ══════════════════════════════════════════════
+async function autoCompleteLibrary() {
+  if (!confirm("Buscará automáticamente portadas, trailers y datos reales de MyAnimeList para todos tus animes.\n\nPuede tardar unos minutos. ¿Continuar?")) return;
+
+  const progressWrap = document.getElementById("progressWrap");
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  progressWrap.style.display = "block";
+
+  let updated = 0;
+
+  for (let i = 0; i < animes.length; i++) {
+    const anime = animes[i];
+    progressLabel.textContent = `Completando: ${anime.title.slice(0, 40)}... (${i+1}/${animes.length})`;
+    progressFill.style.width = `${Math.round(((i+1)/animes.length)*100)}%`;
+
+    // Solo completar si le falta imagen o datos reales de score
+    if (anime.image && anime.score && !Number.isInteger(parseFloat(anime.score))) {
+      continue; // ya tiene score decimal = ya fue completado
+    }
+
+    try {
+      // Limpiar título para mejor búsqueda
+      let query = anime.title
+        .replace(/\s*\(.*?\)\s*/g, " ")
+        .replace(/\s*\+\s*.*/g, "")
+        .replace(/[Tt]emporada[s]?\s*\d+/g, "")
+        .split(":")[0]
+        .split("/")[0]
+        .trim();
+
+      const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=5`);
+      const data = await res.json();
+
+      if (data.data?.length) {
+        // Encontrar mejor coincidencia por nombre
+        let found = data.data[0];
+        const normTitle = normalize(anime.title);
+        for (const candidate of data.data) {
+          if (normalize(candidate.title) === normTitle ||
+              normalize(candidate.title_english || "") === normTitle) {
+            found = candidate;
+            break;
+          }
+        }
+
+        if (!anime.image && found.images?.jpg?.large_image_url)
+          anime.image = found.images.jpg.large_image_url;
+
+        if (!anime.trailer && found.trailer?.url)
+          anime.trailer = found.trailer.url;
+
+        if (!anime.year && found.year)
+          anime.year = String(found.year);
+
+        if (!anime.episodes && found.episodes)
+          anime.episodes = String(found.episodes);
+
+        if (found.genres?.length && (!Array.isArray(anime.genre) || anime.genre.length === 0))
+          anime.genre = found.genres.map(g => g.name);
+
+        // Score real con decimales
+        if (found.score) {
+          anime.score = parseFloat(found.score.toFixed(2));
+          updated++;
+        }
+      }
+
+      saveData();
+      render();
+      await new Promise(r => setTimeout(r, 900)); // rate limit Jikan
+
+    } catch(e) {
+      console.warn("Error con:", anime.title, e);
+    }
+  }
+
+  progressWrap.style.display = "none";
+  showToast(`✅ Biblioteca completada.\n${updated} scores reales actualizados.`);
+}
+
+// ══════════════════════════════════════════════
+//  CORREGIR TEMPORADAS — quita marcas de múltiples temporadas
+//  SOLO para animes que realmente tienen 1 sola temporada
+// ══════════════════════════════════════════════
+function fixSingleSeasonTitles() {
+  // Lista de IDs que en el archivo tienen marcas de "T1 y T2" etc.
+  // pero que SOLO tienen 1 temporada real.
+  // Se construye comparando título contra temporadas reales conocidas.
+  // La lógica: detecta patrones de múltiples temporadas en el título
+  // y luego verifica contra una lista blanca de series CON múltiples temporadas reales.
+  // Todo lo que NO está en la lista blanca y tiene patrón multi-temporada → se corrige.
+
+  // Lista blanca: series que SÍ tienen múltiples temporadas (no tocar)
+  const multiSeasonWhitelist = [
+    // Shounen / Acción
+    "naruto","bleach","black clover","jujutsu kaisen","kimetsu","one punch man",
+    "shingeki","haikyuu","mob psycho","shuumatsu no walkure","jigokuraku","chainsaw man",
+    "enen no shouboutai","solo leveling","black lagoon","afro samurai","sousou no frieren",
+    "sakamoto days","dandadan","kage no jitsuryokusha","mashle","re:zero","mushoku tensei",
+    "maou gakuin","spy x family","ranma","kaiju","rurouni kenshin","blue lock",
+    "kuroko","yowamushi","danmachi","konosuba","rising of the shield hero","log horizon",
+    "fumetsu","86 eighty","overlord","sword art online","that time i got reincarnated",
+    "magi","vinland saga","mushishi","tokyo revengers","boku no hero","dr. stone",
+    "shokugeki","kakegurui","classroom of the elite","the disastrous life of saiki",
+    "gintama","ousama ranking","captain tsubasa","ansatsu kyoushitsu","sousei no onmyouji",
+    "zero no tsukaima","berserk",
+    // Romance / Comedia
+    "kaguya-sama","horimiya","5-toubun","oregairu","yahari","kimi ni todoke","karakai jouzu",
+    "tonikaku kawaii","uzaki-chan","ijiranaide nagatoro","komi-san","sono bisque doll",
+    "masamune-kun","one room","boku no kokoro","aharen-san","oshi no ko",
+    "ijiranaide","nagatoro","maou gakuin no futekigousha",
+    // Isekai
+    "kenja no mago","isekai nonbiri","isekai de cheat",
+    // Otros
+    "dragon ball","haikyuu","black lagoon","afro samurai","boushoku no berserk",
+    "sakamoto days","dandadan","kage no jitsuryokusha","re:zero","mushoku tensei",
+    "spy x family","ranma","enen","solo leveling",
+    // Con 2 temporadas confirmadas
+    "shuumatsu no walkure","jigokuraku","chainsaw man","mashle","sousei no onmyouji",
+    "re:zero","mushoku tensei","maou gakuin",
+    // Específicos confirmados con 1 sola temporada que tienen error
+    // (ninguno debería estar aquí — la lista blanca protege los correctos)
+  ];
+
+  // Patrones que indican múltiples temporadas en el título
+  const multiPattern = /\b(T1[, ]+T2|T1,\s*T2|Temporadas?\s+1\s+y\s+2|Temporadas?\s+1,\s*2|T1–T\d|T1,T2)/i;
+
+  // Función para limpiar el título de marcas de temporadas múltiples
+  // dejando solo el nombre base + la T1 si aplica, o nada
+  function cleanSeasonMarkers(title) {
+    return title
+      // Quita "(Temporadas 1 y 2)", "(T1, T2)", "(T1 y T2)" etc. al final o entre paréntesis
+      .replace(/\s*\(?\s*[Tt]emporadas?\s+1\s+y\s+2\s*\)?/g, "")
+      .replace(/\s*\(?\s*[Tt]1[,\s]+[Tt]2\s*\)?/g, "")
+      .replace(/\s*\(?\s*[Tt]1\s+y\s+[Tt]2\s*\)?/g, "")
+      .trim();
+  }
+
+  // Determinar si un título está en la lista blanca
+  function isWhitelisted(title) {
+    const t = title.toLowerCase();
+    return multiSeasonWhitelist.some(w => t.includes(w.toLowerCase()));
+  }
+
+  let fixed = 0;
+  const changes = [];
+
+  animes.forEach(anime => {
+    if (multiPattern.test(anime.title) && !isWhitelisted(anime.title)) {
+      const newTitle = cleanSeasonMarkers(anime.title);
+      if (newTitle !== anime.title) {
+        changes.push({ old: anime.title, nuevo: newTitle });
+        anime.title = newTitle;
+        fixed++;
+      }
+    }
+  });
+
+  if (fixed === 0) {
+    showToast("✅ No se encontraron títulos con error de temporadas.");
+    return;
+  }
+
+  saveData();
+  render();
+
+  const lista = changes.slice(0, 8).map(c => `• ${c.old}\n  → ${c.nuevo}`).join("\n\n");
+  const extra = changes.length > 8 ? `\n\n... y ${changes.length - 8} más` : "";
+  showToast(`✏️ ${fixed} títulos corregidos.`);
+  setTimeout(() => alert(`✏️ Títulos corregidos (${fixed}):\n\n${lista}${extra}`), 300);
+}
+
+// ══════════════════════════════════════════════
+//  ACTUALIZAR EPISODIOS — suma episodios reales
+//  según las temporadas indicadas en el título,
+//  usando Jikan API. Solo actualiza si el total
+//  parece incompleto para las temporadas listadas.
+// ══════════════════════════════════════════════
+async function updateEpisodesFromTitle() {
+  // Extrae cuántas temporadas indica el título
+  function countSeasonsFromTitle(title) {
+    const t = title;
+    // "T1, T2, T3, T4" → 4
+    const multiT = t.match(/\bT(\d+)\b/gi);
+    if (multiT && multiT.length > 1) {
+      const nums = multiT.map(s => parseInt(s.replace(/[Tt]/,'')));
+      return Math.max(...nums);
+    }
+    // "Temporadas 1, 2 y 3" → 3
+    const m3 = t.match(/[Tt]emporadas?\s+1[,\s]+2\s+y\s+3/);
+    if (m3) return 3;
+    const m2 = t.match(/[Tt]emporadas?\s+1\s+y\s+2/);
+    if (m2) return 2;
+    // "T1–T7" → 7
+    const range = t.match(/T(\d+)[–-]T(\d+)/i);
+    if (range) return parseInt(range[2]);
+    return 1;
+  }
+
+  // Solo procesa animes que tienen marcas de múltiples temporadas
+  const candidates = animes.filter(a => {
+    const seasons = countSeasonsFromTitle(a.title);
+    return seasons >= 2; // tiene 2+ temporadas indicadas
+  });
+
+  if (candidates.length === 0) {
+    showToast("ℹ️ No hay animes con múltiples temporadas para actualizar.");
+    return;
+  }
+
+  if (!confirm(
+    `Se actualizarán los episodios de ${candidates.length} animes con múltiples temporadas.\n\n` +
+    `Solo se cambia el campo "Episodios" sumando los de cada temporada encontrada en Jikan.\n` +
+    `Los títulos NO se modifican.\n\n¿Continuar?`
+  )) return;
+
+  const progressWrap = document.getElementById("progressWrap");
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  progressWrap.style.display = "block";
+
+  let updated = 0;
+  const log = [];
+
+  for (let i = 0; i < candidates.length; i++) {
+    const anime = candidates[i];
+    const targetSeasons = countSeasonsFromTitle(anime.title);
+
+    progressLabel.textContent = `Episodios: ${anime.title.slice(0, 40)}... (${i+1}/${candidates.length})`;
+    progressFill.style.width = `${Math.round(((i+1)/candidates.length)*100)}%`;
+
+    try {
+      // Limpiar título para búsqueda
+      let query = anime.title
+        .replace(/\s*\(.*?\)\s*/g, " ")
+        .replace(/\s*\+\s*.*/g, "")
+        .replace(/[Tt]emporadas?\s*\d+[\s,y\d]*/g, "")
+        .replace(/\bT\d+\b/gi, "")
+        .replace(/[–-]T\d+/gi, "")
+        .split(":")[0]
+        .split("/")[0]
+        .trim();
+
+      if (!query) { query = anime.title.split(/[\(\+]/)[0].trim(); }
+
+      const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=8&order_by=popularity&sort=asc`);
+      const data = await res.json();
+
+      if (!data.data?.length) {
+        await new Promise(r => setTimeout(r, 800));
+        continue;
+      }
+
+      // Sumar episodios de las temporadas 1..targetSeasons
+      // Jikan devuelve cada temporada como una entrada separada
+      // Filtramos resultados que tengan el mismo nombre base y tipo TV
+      const normQ = query.toLowerCase().replace(/[^a-z0-9]/g,'');
+      const matches = data.data.filter(d => {
+        const nt = (d.title || "").toLowerCase().replace(/[^a-z0-9]/g,'');
+        const ne = (d.title_english || "").toLowerCase().replace(/[^a-z0-9]/g,'');
+        return nt.includes(normQ) || normQ.includes(nt) || ne.includes(normQ);
+      });
+
+      // Si hay varias entradas (temporadas), sumar episodios de las primeras N
+      let totalEps = 0;
+      if (matches.length >= 2) {
+        // Ordenar por año para tomar las primeras targetSeasons
+        const sorted = matches
+          .filter(d => d.episodes && d.type === "TV")
+          .sort((a,b) => (a.year||9999) - (b.year||9999));
+        const toSum = sorted.slice(0, targetSeasons);
+        totalEps = toSum.reduce((acc, d) => acc + (parseInt(d.episodes) || 0), 0);
+      } else if (matches.length === 1 && matches[0].episodes) {
+        // Una sola entrada — puede ya tener el total
+        totalEps = parseInt(matches[0].episodes) || 0;
+      } else if (data.data[0]?.episodes) {
+        totalEps = parseInt(data.data[0].episodes) || 0;
+      }
+
+      const currentEps = parseInt(anime.episodes) || 0;
+
+      // Solo actualizar si el nuevo total es mayor y significativo
+      if (totalEps > 0 && totalEps > currentEps) {
+        log.push({ title: anime.title.slice(0,50), old: currentEps, nuevo: totalEps });
+        anime.episodes = String(totalEps);
+        updated++;
+        saveData();
+        render();
+      }
+
+    } catch(e) {
+      console.warn("Error actualizando episodios de:", anime.title, e);
+    }
+
+    await new Promise(r => setTimeout(r, 950)); // respetar rate limit Jikan
+  }
+
+  progressWrap.style.display = "none";
+
+  if (updated === 0) {
+    showToast("ℹ️ Los episodios ya estaban actualizados o no se encontraron datos.");
+    return;
+  }
+
+  const lista = log.slice(0, 10).map(l => `• ${l.title}\n  ${l.old} → ${l.nuevo} ep`).join("\n\n");
+  const extra = log.length > 10 ? `\n\n...y ${log.length - 10} más` : "";
+  showToast(`📺 ${updated} animes actualizados con episodios reales.`);
+  setTimeout(() => alert(`📺 Episodios actualizados (${updated}):\n\n${lista}${extra}`), 300);
+}
+
+// ══════════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════════
+function saveData() {
+  try { localStorage.setItem("animeListData_v2", JSON.stringify(animes)); } catch(e) {}
+}
+
+function loadData() {
+  try {
+    // Migrar de la clave anterior si existe
+    const old = localStorage.getItem("animeListData");
+    const v2  = localStorage.getItem("animeListData_v2");
+    if (v2) {
+      animes = JSON.parse(v2);
+    } else if (old) {
+      animes = JSON.parse(old);
+      saveData(); // migrar a nueva clave
+    } else {
+      animes = DEFAULT_ANIMES;
+      saveData();
+    }
+    // Asegurar que todos tengan campos correctos
+    animes = animes.map(a => ({
+      id: a.id,
+      title: a.title || "",
+      genre: a.genre || [],
+      score: a.score ?? 0,
+      year: a.year || "",
+      episodes: a.episodes || "",
+      notes: a.notes || "",
+      image: a.image || "",
+      trailer: a.trailer || "",
+      favorite: a.favorite || false,
+    }));
+  } catch(e) {
+    animes = DEFAULT_ANIMES;
+    saveData();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+loadData();
+nextId = animes.length ? Math.max(...animes.map(a => a.id)) + 1 : 200;
+buildFormSelects();
+buildGenreFilters();
+render();
+
+function saveData(){
+  localStorage.setItem(
+    "animeLibraryV2",
+    JSON.stringify({animes,nextId})
+  );
+}
+
+function downloadBackup(auto=false){
+  const data={
+    animes,
+    nextId,
+    exportDate:new Date().toISOString()
+  };
+
+  const blob=new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+
+  const fileName=auto
+    ? "anime_autobackup.json"
+    : "anime_backup.json";
+
+  a.download=fileName;
+  a.click();
+}
+
+function importBackup(){
+  document.getElementById("backupInput").click();
+}
+
+window.addEventListener("load",()=>{
+  setTimeout(()=>{
+    const splash=document.getElementById("splashScreen");
+
+    if(splash){
+      splash.style.opacity="0";
+
+      setTimeout(()=>{
+        splash.remove();
+      },500);
+    }
+  },1200);
+});
+
+setInterval(()=>{
+  downloadBackup(true);
+},120000);
+
+window.addEventListener("beforeunload",()=>{
+  saveData();
+  downloadBackup(true);
+});
+
+setTimeout(()=>{
+  const backupInput=document.getElementById("backupInput");
+
+  if(backupInput){
+    backupInput.addEventListener("change",e=>{
+      const file=e.target.files[0];
+      if(!file)return;
+
+      const reader=new FileReader();
+
+      reader.onload=function(ev){
+        try{
+          const data=JSON.parse(ev.target.result);
+
+          if(data.animes){
+            animes=data.animes;
+            nextId=data.nextId||999;
+
+            saveData();
+
+            if(typeof render === "function"){
+              render();
+            }
+
+            if(typeof showToast === "function"){
+              showToast("📂 Backup restaurado");
+            }else{
+              alert("Backup restaurado");
+            }
+          }
+        }catch(err){
+          alert("Archivo inválido");
+        }
+      };
+
+      reader.readAsText(file);
+    });
+  }
+},1000);
+
+</script>
+
+<script>
+// ══════════════════════════════════════════════
+//  AUTO-HOST: Sirve la app desde localhost
+//  para que la PWA instalada funcione sin
+//  necesitar el archivo abierto.
+// ══════════════════════════════════════════════
+(function() {
+  const SW_KEY   = "animeListSW_registered";
+  const PORT_KEY = "animeListPort";
+  const CACHE_KEY = "animeListHTMLv1";
+
+  // ── 1. Guardar el HTML completo en localStorage la primera vez ──
+  function saveHTMLToCache() {
+    try {
+      // Solo si no está guardado o si esta versión es más reciente
+      const existing = localStorage.getItem(CACHE_KEY + "_hash");
+      const html = document.documentElement.outerHTML;
+      // Usar longitud como hash simple
+      const hash = String(html.length);
+      if (existing !== hash) {
+        localStorage.setItem(CACHE_KEY, html);
+        localStorage.setItem(CACHE_KEY + "_hash", hash);
+        console.log("[AnimeList] HTML guardado en caché local (" + html.length + " chars)");
+      }
+    } catch(e) {
+      console.warn("[AnimeList] No se pudo guardar HTML en caché:", e);
+    }
+  }
+
+  // ── 2. Registrar Service Worker inline (blob URL) ──
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+
+    // El SW vive en un blob — funciona desde file:// en Chrome/Edge
+    const swCode = `
+const CACHE_NAME = 'anime-list-v1';
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(clients.claim());
+});
+
+// Interceptar fetch: devolver recursos cacheados
+self.addEventListener('fetch', e => {
+  // Solo interceptar si es la URL de nuestra app
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).catch(() => cached);
+    })
+  );
+});
+
+// Escuchar mensajes para cachear el HTML
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'CACHE_HTML') {
+    const html  = e.data.html;
+    const url   = e.data.url;
+    e.waitUntil(
+      caches.open(CACHE_NAME).then(cache => {
+        const resp = new Response(html, {
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        });
+        return cache.put(url, resp);
+      })
+    );
+  }
+});
+`;
+
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swURL = URL.createObjectURL(blob);
+
+    navigator.serviceWorker.register(swURL, { scope: './' })
+      .then(reg => {
+        console.log("[AnimeList] Service Worker registrado:", reg.scope);
+
+        // Enviar el HTML al SW para que lo cachee
+        const sendHTML = () => {
+          const html = document.documentElement.outerHTML;
+          const target = reg.installing || reg.waiting || reg.active;
+          if (target) {
+            target.postMessage({
+              type: 'CACHE_HTML',
+              html: html,
+              url: location.href
+            });
+          }
+          // También desde el SW activo si ya está listo
+          if (navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({
+              type: 'CACHE_HTML',
+              html: html,
+              url: location.href
+            });
+          }
+        };
+
+        // Enviar inmediatamente y tras activación
+        sendHTML();
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (newWorker) {
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'activated') sendHTML();
+            });
+          }
+        });
+
+        // Re-enviar cada vez que el SW toma control
+        navigator.serviceWorker.addEventListener('controllerchange', sendHTML);
+      })
+      .catch(err => {
+        console.warn("[AnimeList] SW no disponible (normal en Safari/Firefox con file://):", err);
+        // Fallback: localStorage ya tiene el HTML
+      });
+  }
+
+  // ── 3. Mostrar instrucciones si se detecta que la PWA no funcionará ──
+  function showOfflineHint() {
+    // Solo mostrar la primera vez
+    if (localStorage.getItem("animeList_hintShown")) return;
+    localStorage.setItem("animeList_hintShown", "1");
+
+    const div = document.createElement("div");
+    div.style.cssText = `
+      position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+      background:#1e1e22;border:1px solid #f97316;border-radius:14px;
+      padding:14px 18px;font-size:12px;color:#fafafa;z-index:9999;
+      max-width:320px;text-align:center;line-height:1.6;
+      font-family:system-ui,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.6);
+    `;
+    div.innerHTML = `
+      <div style="font-size:16px;margin-bottom:6px">📌 Tip para instalar la app</div>
+      <div style="color:#a1a1aa;font-size:11px">
+        Para que el ícono instalado funcione sin abrir el archivo,
+        <b style="color:#fb923c">mantén esta pestaña abierta la primera vez</b>
+        y luego instálala desde el menú del navegador.<br><br>
+        Después podrás cerrar todo y el ícono funcionará solo. ✦
+      </div>
+      <button onclick="this.parentElement.remove()" style="
+        margin-top:10px;padding:6px 16px;background:#f97316;border:none;
+        border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:11px;
+      ">Entendido</button>
+    `;
+    document.body.appendChild(div);
+    setTimeout(() => { if (div.parentElement) div.remove(); }, 15000);
+  }
+
+  // ── Ejecutar ──
+  window.addEventListener("load", () => {
+    saveHTMLToCache();
+    registerServiceWorker();
+
+    // Mostrar hint solo si el usuario nunca instaló
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+    if (!isStandalone) {
+      setTimeout(showOfflineHint, 3000);
+    }
+  });
+
+  // Re-guardar el HTML cada vez que se modifica la lista (después de render)
+  const _origSave = window.saveData;
+  document.addEventListener("DOMContentLoaded", () => {
+    // Parchear saveData para re-cachear HTML tras cada guardado
+    const patchSave = () => {
+      if (typeof saveData === "function") {
+        const original = saveData;
+        window.saveData = function() {
+          original.apply(this, arguments);
+          // Re-cachear con datos actualizados (pequeño delay para que el DOM actualice)
+          setTimeout(() => {
+            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({
+                type: 'CACHE_HTML',
+                html: document.documentElement.outerHTML,
+                url: location.href
+              });
+            }
+          }, 500);
+        };
+      }
+    };
+    setTimeout(patchSave, 2000);
+  });
+})();
+</script>
+</body>
+</html>
